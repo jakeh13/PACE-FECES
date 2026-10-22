@@ -11,13 +11,15 @@
 #                 package. nlopt/scikit-image come from conda so they match the
 #                 numpy that pymeep pins.
 #   pip           meow-sim from git main (NOT the PyPI release), then the rest.
-#   pip -e        BEEF (and to-tools-beef once it has a pyproject.toml), editable
-#                 so the checkouts stay the source of truth.
+#   pip -e        BEEF, editable so the checkout stays the source of truth.
+#   (not at all)  to-tools-beef. Its Makefile puts the checkout it runs from on
+#                 PYTHONPATH, so any copy (the git checkout, or a synced dev copy
+#                 picked with TTB_DIR) runs without a reinstall. Its pip
+#                 dependencies are all covered by this env.
 
 HERE="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 ENV_NAME=jmh
 BEEF_DIR="$(readlink -f "$HERE/../BEEF")"
-TTB_DIR="$(readlink -f "$HERE/../to-tools-beef")"
 MEOW_REF="${MEOW_REF:-b6ba461bccf4d0e4e3dc18e98c728fa16da50e65}"
 
 # The pymeep solve needs more than the 4 GiB a PACE login-node session is capped
@@ -74,13 +76,6 @@ echo "Installing BEEF itself (editable)... "
 # working tree at start time. [dev,gds] adds pytest and gdstk.
 pip install -e "$BEEF_DIR[dev,gds]" \
     || { echo "BEEF install failed" >&2; exit 1; }
-
-if [ -f "$TTB_DIR/pyproject.toml" ]; then
-    echo "Installing to-tools-beef itself (editable)... "
-    pip install -e "$TTB_DIR" || { echo "to-tools-beef install failed" >&2; exit 1; }
-else
-    echo "Skipping to-tools-beef: no $TTB_DIR/pyproject.toml yet."
-fi
 
 echo "Verifying environment... "
 python "$HERE/verify_env.py" "$BEEF_DIR"

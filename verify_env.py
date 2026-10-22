@@ -79,12 +79,20 @@ check("MPI is conda MPICH", mpi_is_mpich)
 check("meep.adjoint.OptimizationProblem", meep_adjoint_ok)
 check("beef import location", beef_location)
 
-# Optional: to-tools-beef is only installed once its pyproject.toml exists.
-try:
-    importlib.import_module("to_tools_beef")
-    print("  ok    import to_tools_beef")
-except ModuleNotFoundError:
-    print("  skip  to_tools_beef not installed (no pyproject.toml yet)")
+
+def ttb_not_installed():
+    # to-tools-beef runs from whichever checkout its Makefile puts on PYTHONPATH.
+    # An installed copy would be imported by anything launched without the
+    # Makefile, silently running stale code.
+    from importlib.metadata import PackageNotFoundError, distribution
+    try:
+        distribution("to-tools-beef")
+    except PackageNotFoundError:
+        return ""
+    raise RuntimeError("installed in the env; run: pip uninstall -y to-tools-beef")
+
+
+check("to-tools-beef not installed", ttb_not_installed)
 
 print()
 if problems:
